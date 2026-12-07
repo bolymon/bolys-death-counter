@@ -1,0 +1,43 @@
+'use strict';
+const assert = require('assert');
+const { Database } = require('../database/db');
+const { Counter } = require('../server/counter');
+const os = require('os'), path = require('path'), fs = require('fs');
+
+const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dc-')), 't.db');
+let db = new Database(f), c = new Counter(db);
+let events = 0; c.on('change', () => events++);
+
+c.add(); c.add(); assert.strictEqual(c.value, 2);
+c.sub(); assert.strictEqual(c.value, 1);
+c.sub(); c.sub(); c.sub(); assert.strictEqual(c.value, 0, 'no baja de 0');
+c.set(42); assert.strictEqual(c.value, 42);
+assert.throws(() => c.set(-5)); assert.throws(() => c.set('abc')); assert.throws(() => c.set(1e12));
+c.add('Ana'); assert.strictEqual(c.getState().history[0].actor, 'Ana');
+c.undo(); assert.strictEqual(c.value, 42);
+c.reset(); c.undo(); assert.strictEqual(c.value, 42);
+c.updateSettings({ overlay: { title: 'MUERTES<b>', numberSize: 99999 }, hotkeys: { add: { keycode: 55, label: 'X' } }, remote: { publicHost: 'bad host!' } });
+assert.strictEqual(c.settings.overlay.numberSize, 400);
+assert.strictEqual(c.settings.overlay.title, 'MUERTESb');
+assert.strictEqual(c.settings.remote.publicHost, '');
+c.updateSettings({ remote: { enabled: true, publicHost: '10.0.0.5' } });
+db.close(); db = new Database(f); c = new Counter(db);
+assert.strictEqual(c.value, 42);
+assert.strictEqual(c.settings.hotkeys.add.keycode, 55);
+assert.strictEqual(c.settings.hotkeys.sub.keycode, 74);
+assert.strictEqual(c.settings.remote.enabled, true);
+c.resetSettings(); assert.strictEqual(c.settings.hotkeys.add.keycode, 78); assert.strictEqual(c.settings.remote.enabled, true, 'reset conserva remoto');
+c.clearHistory(); assert.strictEqual(c.getState().history.length, 0);
+for (let i = 0; i < 250; i++) c.add();
+assert.ok(db.listHistory(1000).length <= 201);
+// Migración de BD antigua (sin columna actor y con atajos viejos)
+const old = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dc-')), 'o.db');
+const { DatabaseSync } = require('node:sqlite');
+const raw = new DatabaseSync(old);
+raw.exec("CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE history (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, type TEXT NOT NULL, before INTEGER NOT NULL, after INTEGER NOT NULL); INSERT INTO kv VALUES ('count','7'); INSERT INTO kv VALUES ('settings','{\"hotkeys\":{\"add\":{\"accelerator\":\"Plus\",\"enabled\":true}}}');");
+raw.close();
+const c2 = new Counter(new Database(old));
+assert.strictEqual(c2.value, 7); assert.strictEqual(c2.settings.hotkeys.add.keycode, 78);
+c2.add('x'); assert.strictEqual(c2.getState().history[0].actor, 'x');
+assert.ok(events > 0);
+console.log('OK core');

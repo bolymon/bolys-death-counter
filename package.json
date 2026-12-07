@@ -1,0 +1,53 @@
+{
+  "name": "bolys-death-counter",
+  "productName": "Boly's Death Counter",
+  "version": "1.5.3",
+  "description": "Contador de muertes para streamers con overlay para OBS",
+  "main": "main/main.js",
+  "author": "Boly",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core.test.js && node test/hub.test.js",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.deathcounter.app",
+    "productName": "Boly's Death Counter",
+    "executableName": "BolysDeathCounter",
+    "artifactName": "Bolys-Death-Counter-Portable.${ext}",
+    "files": [
+      "main/**",
+      "controller/**",
+      "overlay/**",
+      "server/**",
+      "database/**",
+      "settings/**",
+      "shared/**",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+  "target": "portable",
+  "icon": "assets/icon.ico"
+    },
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**"
+    ]
+  },
+  "optionalDependencies": {
+    "uiohook-napi": "^1.5.4"
+  },
+  "allowScripts": {
+    "electron@37.10.3": true,
+    "uiohook-napi@1.5.5": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

@@ -1,0 +1,25 @@
+/* Overlay para OBS: fondo 100 % transparente, solo lectura.
+   Animaciones solo con transform/opacity (compuestas, sin repintar texto). */
+:root { --num:#fff; --accent:#e5383b; --num-size:160px; --title-size:28px; --flex-align:center; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent !important; overflow: hidden; }
+body { font-family: "Inter","Segoe UI",system-ui,sans-serif; color: var(--num); }
+#wrap { display: flex; flex-direction: column; padding: 8px 14px; width: 100%; align-items: var(--flex-align); transition: opacity .3s; }
+#wrap.hidden { opacity: 0; }
+.head { display: flex; align-items: center; gap: 12px; }
+.bar { width: 4px; height: var(--title-size); background: var(--accent); border-radius: 2px; }
+.title { font-weight: 800; letter-spacing: .28em; font-size: var(--title-size); text-transform: uppercase; color: var(--accent); text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: calc(var(--title-size) * .42); font-weight: 700; letter-spacing: .16em; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.live i { width: .7em; height: .7em; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s ease-in-out infinite; }
+.live.off { display: none; }
+.numwrap { position: relative; }
+.count { position: relative; font-weight: 900; font-size: var(--num-size); line-height: 1; color: var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-shadow: 0 4px 24px rgba(0,0,0,.6); will-change: transform, opacity; }
+.glow { position: absolute; inset: -12% -8%; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, var(--accent), transparent 72%); }
+.count.pop { animation: pop .36s cubic-bezier(.2,1.4,.4,1); }
+.count.fade { animation: soft .3s ease; }
+.glow.on { animation: glow .55s ease-out; }
+@keyframes pop   { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes soft  { 0% { opacity: .35; transform: translateY(-6px); } 100% { opacity: 1; transform: none; } }
+@keyframes glow  { 0% { opacity: 0; } 25% { opacity: .35; } 100% { opacity: 0; } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.no-anim .count, .no-anim .glow, .no-anim .live i { animation: none !important; }

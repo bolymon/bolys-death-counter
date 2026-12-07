@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>DEATH COUNTER</title>
+<link rel="stylesheet" href="controller.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="dot-red"></span>DEATH COUNTER</div>
+    <div class="right">
+      <div id="status" class="status off" title="Clientes del overlay conectados"><i></i><span id="statusText">Overlay: sin conexión</span></div>
+      <button id="btnSettings" class="icon" title="Ajustes" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card counter">
+      <div class="label">DEATHS</div>
+      <input id="count" class="number" type="text" inputmode="numeric" maxlength="9" value="0" spellcheck="false" aria-label="Número de muertes">
+      <div class="hint" id="hotkeyHint"></div>
+    </section>
+
+    <section class="main-buttons">
+      <button id="btnAdd" class="big green">SUMAR <b>+1</b></button>
+      <button id="btnSub" class="big red">RESTAR <b>−1</b></button>
+    </section>
+
+    <section class="secondary">
+      <button id="btnUndo" class="ghost">↶ UNDO</button>
+      <button id="btnEdit" class="ghost">✎ EDIT</button>
+      <button id="btnReset" class="ghost danger">⟲ RESET</button>
+    </section>
+
+    <section class="card activity">
+      <div class="section-title">RECENT ACTIVITY</div>
+      <ul id="history"></ul>
+    </section>
+  </main>
+
+  <!-- Panel de ajustes -->
+  <aside id="panel" class="panel" aria-hidden="true">
+    <div class="panel-head">
+      <button id="btnBack" class="icon" aria-label="Volver">←</button>
+      <span>SETTINGS</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="custom" role="tab">PERSONALIZACIÓN</button>
+      <button class="tab" data-tab="admin" role="tab">ADMIN</button>
+      <button class="tab" data-tab="mod" role="tab">MODERADOR</button>
+    </div>
+    <div class="panel-body">
+
+      <!-- ===== PERSONALIZACIÓN ===== -->
+      <section class="tabpane" data-pane="custom">
+        <h3>Overlay</h3>
+        <div class="url-box">
+          <input id="overlayUrl" readonly>
+          <button id="btnCopyUrl" class="ghost small">Copiar</button>
+        </div>
+        <label class="row">Texto del título <input type="text" data-path="overlay.title" maxlength="40"></label>
+        <label class="row">Color del número <input type="color" data-path="overlay.numberColor"></label>
+        <label class="row">Color de acento <input type="color" data-path="overlay.accentColor"></label>
+        <label class="row">Tamaño del contador <input type="range" min="40" max="400" step="5" data-path="overlay.numberSize"></label>
+        <label class="row">Tamaño del título <input type="range" min="10" max="120" step="2" data-path="overlay.titleSize"></label>
+        <label class="row">Alineación
+          <select data-path="overlay.align"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select>
+        </label>
+        <label class="row">Mostrar LIVE <input type="checkbox" data-path="overlay.showLive"></label>
+        <label class="row">Animaciones <input type="checkbox" data-path="overlay.animations"></label>
+
+        <h3>Sonido</h3>
+        <label class="row">Sonidos activados <input type="checkbox" data-path="sound.enabled"></label>
+        <label class="row">Al sumar <input type="checkbox" data-path="sound.onAdd"></label>
+        <label class="row">Al restar <input type="checkbox" data-path="sound.onSub"></label>
+        <label class="row">Volumen <input type="range" min="0" max="1" step="0.05" data-path="sound.volume"></label>
+
+        <h3>Global hotkeys</h3>
+        <div class="hk" data-hk="add">
+          <div class="hk-name">Sumar +1</div>
+          <button class="keycap" data-capture="add">—</button>
+          <label class="switch"><input type="checkbox" data-enable="add"><span></span></label>
+          <div class="hk-status"></div>
+        </div>
+        <div class="hk" data-hk="sub">
+          <div class="hk-name">Restar −1</div>
+          <button class="keycap" data-capture="sub">—</button>
+          <label class="switch"><input type="checkbox" data-enable="sub"><span></span></label>
+          <div class="hk-status"></div>
+        </div>
+        <p class="note" id="engineNote"></p>
+        <p class="note">Pulsa la casilla de tecla y después la tecla o combinación que quieras (vale <b>+</b>, <b>}</b> con AltGr, teclado numérico…). Esc cancela.</p>
+
+        <h3>Datos</h3>
+        <div class="data-actions">
+          <button id="btnResetCounter" class="ghost danger">Reiniciar contador</button>
+          <button id="btnClearHistory" class="ghost">Limpiar historial</button>
+          <button id="btnDefaults" class="ghost">Restaurar configuración</button>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN ===== -->
+      <section class="tabpane" data-pane="admin" hidden>
+        <h3>Control remoto</h3>
+        <div class="row">Permitir moderadores <label class="switch"><input type="checkbox" id="remoteEnabled"><span></span></label></div>
+        <p class="note">Al activarlo, el servidor escucha en la red (Windows puede pedir permiso de firewall). Para internet usa una VPN (Hamachi, ZeroTier, Tailscale…) o abre el puerto en tu router. La conexión no va cifrada: <b>no la expongas a internet sin VPN</b>.</p>
+        <label class="row">Dirección para invitaciones
+          <input type="text" id="publicHost" list="addrList" maxlength="100" placeholder="IP o dominio">
+        </label>
+        <datalist id="addrList"></datalist>
+        <p class="note" id="portNote"></p>
+
+        <h3>Nueva invitación</h3>
+        <label class="row">Nombre <input type="text" id="tokName" maxlength="32" placeholder="Moderador"></label>
+        <label class="row">Puede deshacer <input type="checkbox" id="tokUndo"></label>
+        <label class="row">Puede editar y reiniciar <input type="checkbox" id="tokEdit"></label>
+        <label class="row">Caduca en
+          <select id="tokTtl"><option value="24">24 horas</option><option value="168">7 días</option><option value="720">30 días</option><option value="0">Nunca</option></select>
+        </label>
+        <button id="btnCreateToken" class="ghost">Generar invitación</button>
+        <div id="inviteBox" class="invite" hidden>
+          <div class="note">Cópiala ahora: <b>solo se muestra una vez</b>.</div>
+          <div class="url-box"><input id="inviteCode" readonly><button id="btnCopyInvite" class="ghost small">Copiar</button></div>
+        </div>
+
+        <h3>Invitaciones y conexiones</h3>
+        <ul id="tokenList" class="tokens"></ul>
+      </section>
+
+      <!-- ===== MODERADOR ===== -->
+      <section class="tabpane" data-pane="mod" hidden>
+        <h3>Conectar como moderador</h3>
+        <p class="note">Pega el código de invitación que te dio el streamer. Mientras estés conectado, tus botones y atajos controlan <b>su</b> contador.</p>
+        <div id="modForm">
+          <div class="url-box"><input id="modInvite" placeholder="dc://…" spellcheck="false" autocomplete="off"><button id="btnModConnect" class="ghost small">Conectar</button></div>
+        </div>
+        <div id="modInfo" class="modinfo"></div>
+        <button id="btnModDisconnect" class="ghost danger" hidden>Desconectar</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Confirmación -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button id="modalCancel" class="ghost">Cancelar</button>
+        <button id="modalOk" class="ghost danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="keymap.js"></script>
+<script src="controller.js"></script>
+</body>
+</html>
